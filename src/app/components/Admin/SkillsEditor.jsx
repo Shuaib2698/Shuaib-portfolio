@@ -1,266 +1,261 @@
 "use client";
 import { useState, useEffect } from "react";
-import { FiPlus, FiTrash2, FiEdit2, FiX } from "react-icons/fi";
+import { FiPlus, FiTrash2, FiEdit2, FiX, FiSave } from "react-icons/fi";
+import { portfolioData as defaultData } from "@/app/data/portfolioData";
 
 const SkillsEditor = () => {
-  const [skillsData, setSkillsData] = useState({});
-  const [newSkillInput, setNewSkillInput] = useState("");
+  const [skillsData, setSkillsData] = useState(defaultData.skills);
+  const [skillInputs, setSkillInputs] = useState({});
   const [newCategoryInput, setNewCategoryInput] = useState("");
   const [editingSkill, setEditingSkill] = useState(null);
   const [editingCategory, setEditingCategory] = useState(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const savedSkills = localStorage.getItem("portfolioSkills");
-    if (savedSkills) {
-      setSkillsData(JSON.parse(savedSkills));
-    } else {
-      setSkillsData({
-        technicalSkills: {
-          Languages: ["Python", "Java", "JavaScript", "TypeScript", "C", "C++"],
-          "Web Development": [
-            "HTML5", "CSS3", "React.js", "Next.js", "Node.js", "Express.js", 
-            "Tailwind CSS", "Bootstrap"
-          ],
-          Databases: ["MySQL", "PostgreSQL", "MongoDB"],
-          "Tools & Libraries": [
-            "Git", "GitHub", "VS Code", "Postman", "pandas", "NumPy", "Matplotlib"
-          ]
-        },
-        professionalSkills: [
-          { name: "Full Stack Python Development", level: 80 },
-          { name: "MERN Stack", level: 85 },
-          { name: "Frontend Development", level: 70 },
-          { name: "Backend Development", level: 85 }
-        ],
-        softSkills: [
-          { name: "Problem Solving", level: 90 },
-          { name: "Teamwork", level: 85 },
-          { name: "Communication", level: 80 },
-          { name: "Creativity", level: 95 }
-        ]
-      });
-    }
+    fetch("/api/portfolio", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.skills) setSkillsData(data.skills);
+      })
+      .catch((err) => console.error("Error loading skills:", err));
   }, []);
 
-  // Technical Skills Functions
   const handleAddCategory = () => {
-    if (newCategoryInput.trim() === "") return;
-    
-    setSkillsData({
-      ...skillsData,
+    const trimmed = newCategoryInput.trim();
+    if (!trimmed) return;
+
+    setSkillsData((prev) => ({
+      ...prev,
       technicalSkills: {
-        ...skillsData.technicalSkills,
-        [newCategoryInput]: []
-      }
-    });
+        [trimmed]: [],
+        ...(prev.technicalSkills || {}),
+      },
+    }));
     setNewCategoryInput("");
   };
 
   const handleAddSkill = (category) => {
-    if (newSkillInput.trim() === "") return;
-    
-    setSkillsData({
-      ...skillsData,
+    const value = (skillInputs[category] || "").trim();
+    if (!value) return;
+
+    setSkillsData((prev) => ({
+      ...prev,
       technicalSkills: {
-        ...skillsData.technicalSkills,
-        [category]: [...skillsData.technicalSkills[category], newSkillInput]
-      }
-    });
-    setNewSkillInput("");
+        ...prev.technicalSkills,
+        [category]: [value, ...(prev.technicalSkills[category] || [])],
+      },
+    }));
+    setSkillInputs((prev) => ({ ...prev, [category]: "" }));
   };
 
   const handleEditSkill = (category, skillIndex, newValue) => {
     const updatedSkills = [...skillsData.technicalSkills[category]];
     updatedSkills[skillIndex] = newValue;
-    
-    setSkillsData({
-      ...skillsData,
+
+    setSkillsData((prev) => ({
+      ...prev,
       technicalSkills: {
-        ...skillsData.technicalSkills,
-        [category]: updatedSkills
-      }
-    });
+        ...prev.technicalSkills,
+        [category]: updatedSkills,
+      },
+    }));
   };
 
   const handleRemoveSkill = (category, index) => {
     const updatedSkills = [...skillsData.technicalSkills[category]];
     updatedSkills.splice(index, 1);
-    
-    setSkillsData({
-      ...skillsData,
+
+    setSkillsData((prev) => ({
+      ...prev,
       technicalSkills: {
-        ...skillsData.technicalSkills,
-        [category]: updatedSkills
-      }
-    });
+        ...prev.technicalSkills,
+        [category]: updatedSkills,
+      },
+    }));
   };
 
   const handleEditCategoryName = (oldCategory, newName) => {
-    if (newName.trim() === "" || newName === oldCategory) return;
-    
-    const updatedTechnicalSkills = { ...skillsData.technicalSkills };
-    updatedTechnicalSkills[newName] = updatedTechnicalSkills[oldCategory];
-    delete updatedTechnicalSkills[oldCategory];
-    
-    setSkillsData({
-      ...skillsData,
-      technicalSkills: updatedTechnicalSkills
+    const trimmed = newName.trim();
+    if (!trimmed || trimmed === oldCategory) {
+      setEditingCategory(null);
+      return;
+    }
+
+    const updatedTechnicalSkills = {};
+    Object.entries(skillsData.technicalSkills).forEach(([key, val]) => {
+      updatedTechnicalSkills[key === oldCategory ? trimmed : key] = val;
     });
+
+    setSkillsData((prev) => ({
+      ...prev,
+      technicalSkills: updatedTechnicalSkills,
+    }));
     setEditingCategory(null);
   };
 
   const handleRemoveCategory = (category) => {
-    if (window.confirm(`Are you sure you want to remove the "${category}" category?`)) {
+    if (window.confirm(`Remove the "${category}" category?`)) {
       const updatedTechnicalSkills = { ...skillsData.technicalSkills };
       delete updatedTechnicalSkills[category];
-      
-      setSkillsData({
-        ...skillsData,
-        technicalSkills: updatedTechnicalSkills
-      });
+
+      setSkillsData((prev) => ({
+        ...prev,
+        technicalSkills: updatedTechnicalSkills,
+      }));
     }
   };
 
-  // Professional Skills Functions
   const handleAddProfessionalSkill = () => {
-    setSkillsData({
-      ...skillsData,
-      professionalSkills: [
-        ...skillsData.professionalSkills,
-        { name: "", level: 50 }
-      ]
-    });
+    setSkillsData((prev) => ({
+      ...prev,
+      professionalSkills: [{ name: "", level: 75 }, ...(prev.professionalSkills || [])],
+    }));
   };
 
   const handleProfessionalSkillChange = (index, field, value) => {
-    const updatedSkills = [...skillsData.professionalSkills];
-    updatedSkills[index][field] = field === "level" ? parseInt(value) : value;
-    
-    setSkillsData({
-      ...skillsData,
-      professionalSkills: updatedSkills
-    });
+    const updated = [...skillsData.professionalSkills];
+    updated[index] = {
+      ...updated[index],
+      [field]: field === "level" ? Math.min(100, Math.max(0, Number(value) || 0)) : value,
+    };
+    setSkillsData((prev) => ({ ...prev, professionalSkills: updated }));
   };
 
   const handleRemoveProfessionalSkill = (index) => {
-    const updatedSkills = [...skillsData.professionalSkills];
-    updatedSkills.splice(index, 1);
-    setSkillsData({
-      ...skillsData,
-      professionalSkills: updatedSkills
-    });
+    const updated = [...skillsData.professionalSkills];
+    updated.splice(index, 1);
+    setSkillsData((prev) => ({ ...prev, professionalSkills: updated }));
   };
 
-  // Soft Skills Functions (similar to professional skills)
   const handleAddSoftSkill = () => {
-    setSkillsData({
-      ...skillsData,
-      softSkills: [
-        ...skillsData.softSkills,
-        { name: "", level: 50 }
-      ]
-    });
+    setSkillsData((prev) => ({
+      ...prev,
+      softSkills: [{ name: "", level: 80 }, ...(prev.softSkills || [])],
+    }));
   };
 
   const handleSoftSkillChange = (index, field, value) => {
-    const updatedSkills = [...skillsData.softSkills];
-    updatedSkills[index][field] = field === "level" ? parseInt(value) : value;
-    setSkillsData({
-      ...skillsData,
-      softSkills: updatedSkills
-    });
+    const updated = [...skillsData.softSkills];
+    updated[index] = {
+      ...updated[index],
+      [field]: field === "level" ? Math.min(100, Math.max(0, Number(value) || 0)) : value,
+    };
+    setSkillsData((prev) => ({ ...prev, softSkills: updated }));
   };
 
   const handleRemoveSoftSkill = (index) => {
-    const updatedSkills = [...skillsData.softSkills];
-    updatedSkills.splice(index, 1);
-    setSkillsData({
-      ...skillsData,
-      softSkills: updatedSkills
-    });
+    const updated = [...skillsData.softSkills];
+    updated.splice(index, 1);
+    setSkillsData((prev) => ({ ...prev, softSkills: updated }));
   };
 
-  const saveChanges = () => {
-    localStorage.setItem("portfolioSkills", JSON.stringify(skillsData));
-    alert("Skills saved successfully!");
+  const saveChanges = async () => {
+    setSaving(true);
+    try {
+      const response = await fetch("/api/portfolio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ section: "skills", data: skillsData }),
+      });
+
+      if (response.ok) {
+        alert("Skills saved to server successfully!");
+      } else {
+        const err = await response.json();
+        alert(err.error || "Failed to save. Please log in again.");
+      }
+    } catch (error) {
+      console.error("Save error:", error);
+      alert("Network error while saving skills.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <div className="section-box p-6">
-      <h2 className="text-2xl font-bold mb-6 text-[rgb(var(--primary-color))]">Edit Skills</h2>
-      
+    <div className="section-box p-6 sm:p-8">
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
+        <h2 className="text-2xl font-bold text-[rgb(var(--primary-color))]">
+          Edit Skills
+        </h2>
+        <button
+          type="button"
+          onClick={saveChanges}
+          disabled={saving}
+          className="px-5 py-2.5 bg-[rgb(var(--primary-color))] text-[#130d1f] font-bold rounded-full hover:brightness-110 flex items-center gap-2 disabled:opacity-50"
+        >
+          <FiSave /> {saving ? "Saving..." : "Save All Changes"}
+        </button>
+      </div>
+
       {/* Add New Category */}
-      <div className="mb-8 p-4 border border-[#333] rounded-md bg-[#0a0a0a]">
-        <h3 className="text-lg font-semibold mb-3 text-white">Add New Category</h3>
+      <div className="mb-8 p-5 border border-purple-400/20 rounded-2xl bg-[#19112b]/70">
+        <h3 className="text-base font-semibold mb-3 text-white">Add New Skill Category</h3>
         <div className="flex gap-2">
           <input
             type="text"
             value={newCategoryInput}
             onChange={(e) => setNewCategoryInput(e.target.value)}
-            placeholder="Enter category name"
-            className="flex-1 px-3 py-2 bg-[#111] border border-[#333] rounded-md text-white"
+            placeholder="e.g., Analytics, Cloud Tools..."
+            className="flex-1 px-3.5 py-2 bg-[#130d1f] border border-purple-400/20 rounded-xl text-white focus:border-[rgb(var(--primary-color))] focus:outline-none"
           />
           <button
+            type="button"
             onClick={handleAddCategory}
-            className="px-4 py-2 bg-[rgb(var(--primary-color))] text-black rounded-md hover:opacity-90 flex items-center gap-2"
+            className="px-4 py-2 bg-[rgb(var(--primary-color))] text-[#130d1f] font-bold rounded-xl hover:brightness-110 flex items-center gap-1.5 text-sm"
           >
             <FiPlus /> Add Category
           </button>
         </div>
       </div>
-      
-      {/* Technical Skills */}
+
+      {/* Technical & Analytics Categories */}
       <div className="mb-8">
-        <h3 className="text-xl font-semibold mb-4">Technical Skills</h3>
-        
+        <h3 className="text-xl font-semibold mb-4 text-white">Skill Categories</h3>
+
         {Object.entries(skillsData.technicalSkills || {}).map(([category, skills]) => (
-          <div key={category} className="mb-6 p-4 border border-[#333] rounded-md bg-[#0a0a0a]">
-            {/* Category Header */}
+          <div
+            key={category}
+            className="mb-6 p-5 border border-purple-400/20 rounded-2xl bg-[#19112b]/70"
+          >
             <div className="flex justify-between items-center mb-4">
               {editingCategory === category ? (
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    defaultValue={category}
-                    onBlur={(e) => handleEditCategoryName(category, e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        handleEditCategoryName(category, e.target.value);
-                      }
-                      if (e.key === 'Escape') {
-                        setEditingCategory(null);
-                      }
-                    }}
-                    className="px-2 py-1 bg-[#222] border border-[rgb(var(--primary-color))] rounded text-white text-lg font-semibold"
-                    autoFocus
-                  />
-                </div>
+                <input
+                  type="text"
+                  defaultValue={category}
+                  onBlur={(e) => handleEditCategoryName(category, e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleEditCategoryName(category, e.target.value);
+                    if (e.key === "Escape") setEditingCategory(null);
+                  }}
+                  className="px-3 py-1 bg-[#130d1f] border border-[rgb(var(--primary-color))] rounded-lg text-white text-lg font-semibold"
+                  autoFocus
+                />
               ) : (
                 <div className="flex items-center gap-2">
                   <h4 className="text-lg font-semibold text-white">{category}</h4>
                   <button
+                    type="button"
                     onClick={() => setEditingCategory(category)}
-                    className="text-gray-400 hover:text-white"
+                    className="text-purple-300 hover:text-white"
                   >
                     <FiEdit2 size={14} />
                   </button>
                 </div>
               )}
-              
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handleRemoveCategory(category)}
-                  className="px-3 py-1 bg-red-600 rounded-md text-sm hover:bg-red-700 flex items-center gap-1"
-                >
-                  <FiTrash2 size={14} /> Remove Category
-                </button>
-              </div>
+
+              <button
+                type="button"
+                onClick={() => handleRemoveCategory(category)}
+                className="px-3 py-1.5 bg-red-600/80 rounded-xl text-xs font-semibold hover:bg-red-600 text-white flex items-center gap-1"
+              >
+                <FiTrash2 size={13} /> Remove Category
+              </button>
             </div>
-            
-            {/* Skills List */}
+
             <div className="space-y-2 mb-4">
               {skills.map((skill, index) => (
-                <div key={index} className="flex items-center gap-2 group">
+                <div key={index} className="flex items-center gap-2">
                   {editingSkill === `${category}-${index}` ? (
                     <input
                       type="text"
@@ -270,59 +265,61 @@ const SkillsEditor = () => {
                         setEditingSkill(null);
                       }}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
+                        if (e.key === "Enter") {
                           handleEditSkill(category, index, e.target.value);
                           setEditingSkill(null);
                         }
-                        if (e.key === 'Escape') {
-                          setEditingSkill(null);
-                        }
+                        if (e.key === "Escape") setEditingSkill(null);
                       }}
-                      className="flex-1 px-3 py-1 bg-[#222] border border-[rgb(var(--primary-color))] rounded text-white"
+                      className="flex-1 px-3 py-1.5 bg-[#130d1f] border border-[rgb(var(--primary-color))] rounded-xl text-white"
                       autoFocus
                     />
                   ) : (
                     <>
-                      <span className="flex-1 px-3 py-2 bg-[#222] rounded text-white">
+                      <span className="flex-1 px-3.5 py-2 bg-[#130d1f]/90 border border-purple-400/15 rounded-xl text-purple-100 text-sm">
                         {skill}
                       </span>
                       <button
+                        type="button"
                         onClick={() => setEditingSkill(`${category}-${index}`)}
-                        className="text-gray-400 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="p-2 text-purple-300 hover:text-white"
+                        title="Edit skill"
                       >
-                        <FiEdit2 size={16} />
+                        <FiEdit2 size={15} />
                       </button>
                     </>
                   )}
-                  
+
                   <button
+                    type="button"
                     onClick={() => handleRemoveSkill(category, index)}
-                    className="text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="p-1.5 text-red-400 hover:text-red-300"
+                    title="Remove skill"
                   >
-                    <FiX size={20} />
+                    <FiX size={18} />
                   </button>
                 </div>
               ))}
             </div>
-            
-            {/* Add Skill Input */}
+
             <div className="flex gap-2">
               <input
                 type="text"
-                value={newSkillInput}
-                onChange={(e) => setNewSkillInput(e.target.value)}
+                value={skillInputs[category] || ""}
+                onChange={(e) =>
+                  setSkillInputs((prev) => ({ ...prev, [category]: e.target.value }))
+                }
                 placeholder={`Add new skill to ${category}`}
-                className="flex-1 px-3 py-2 bg-[#111] border border-[#333] rounded-md text-white"
+                className="flex-1 px-3.5 py-2 bg-[#130d1f] border border-purple-400/20 rounded-xl text-white text-sm focus:border-[rgb(var(--primary-color))] focus:outline-none"
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && newSkillInput.trim() !== '') {
-                    handleAddSkill(category);
-                  }
+                  if (e.key === "Enter") handleAddSkill(category);
                 }}
               />
               <button
+                type="button"
                 onClick={() => handleAddSkill(category)}
-                disabled={newSkillInput.trim() === ""}
-                className="px-4 py-2 bg-[#333] rounded-md hover:bg-[#444] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                disabled={!(skillInputs[category] || "").trim()}
+                className="px-4 py-2 bg-purple-900/70 border border-purple-400/30 rounded-xl text-white text-sm hover:border-[rgb(var(--primary-color))] disabled:opacity-40 flex items-center gap-1"
               >
                 <FiPlus /> Add
               </button>
@@ -330,110 +327,107 @@ const SkillsEditor = () => {
           </div>
         ))}
       </div>
-      
-      {/* Professional Skills (No changes needed here) */}
+
+      {/* Professional Skills */}
       <div className="mb-8">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-semibold">Professional Skills</h3>
+          <h3 className="text-xl font-semibold text-white">Core Strengths (%)</h3>
           <button
+            type="button"
             onClick={handleAddProfessionalSkill}
-            className="px-3 py-1 bg-[rgb(var(--primary-color))] text-black rounded-md text-sm flex items-center gap-2"
+            className="px-3.5 py-1.5 bg-[rgb(var(--primary-color))] text-[#130d1f] font-bold rounded-xl text-xs flex items-center gap-1"
           >
             <FiPlus /> Add Skill
           </button>
         </div>
-        
+
         {skillsData.professionalSkills?.map((skill, index) => (
-          <div key={index} className="mb-4 p-4 border border-[#333] rounded-md bg-[#0a0a0a]">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
-              <div className="md:col-span-2">
-                <label className="block text-sm mb-1">Skill Name</label>
-                <input
-                  type="text"
-                  value={skill.name}
-                  onChange={(e) => handleProfessionalSkillChange(index, "name", e.target.value)}
-                  className="w-full px-3 py-2 bg-[#111] border border-[#333] rounded-md text-white"
-                  placeholder="Enter skill name"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm mb-1">Level (0-100)</label>
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  value={skill.level}
-                  onChange={(e) => handleProfessionalSkillChange(index, "level", e.target.value)}
-                  className="w-full px-3 py-2 bg-[#111] border border-[#333] rounded-md text-white"
-                />
-              </div>
+          <div
+            key={index}
+            className="mb-3 p-4 border border-purple-400/20 rounded-2xl bg-[#19112b]/70 flex flex-col sm:flex-row gap-3 items-end"
+          >
+            <div className="flex-1 w-full">
+              <label className="block text-xs mb-1 text-purple-200">Skill Name</label>
+              <input
+                type="text"
+                value={skill.name}
+                onChange={(e) => handleProfessionalSkillChange(index, "name", e.target.value)}
+                className="w-full px-3.5 py-2 bg-[#130d1f] border border-purple-400/20 rounded-xl text-white text-sm"
+              />
             </div>
+
+            <div className="w-full sm:w-28">
+              <label className="block text-xs mb-1 text-purple-200">Level (0-100)</label>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                value={skill.level}
+                onChange={(e) => handleProfessionalSkillChange(index, "level", e.target.value)}
+                className="w-full px-3.5 py-2 bg-[#130d1f] border border-purple-400/20 rounded-xl text-white text-sm"
+              />
+            </div>
+
             <button
+              type="button"
               onClick={() => handleRemoveProfessionalSkill(index)}
-              className="px-3 py-1 bg-red-600 rounded-md text-sm hover:bg-red-700 flex items-center gap-2"
+              className="px-3 py-2 bg-red-600/80 rounded-xl text-white hover:bg-red-600"
             >
-              <FiTrash2 /> Remove Skill
+              <FiTrash2 size={15} />
             </button>
           </div>
         ))}
       </div>
-      
-      {/* Soft Skills (No changes needed here) */}
-      <div className="mb-8">
+
+      {/* Soft Skills */}
+      <div>
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-semibold">Soft Skills</h3>
+          <h3 className="text-xl font-semibold text-white">Professional Attributes (%)</h3>
           <button
+            type="button"
             onClick={handleAddSoftSkill}
-            className="px-3 py-1 bg-[rgb(var(--primary-color))] text-black rounded-md text-sm flex items-center gap-2"
+            className="px-3.5 py-1.5 bg-[rgb(var(--primary-color))] text-[#130d1f] font-bold rounded-xl text-xs flex items-center gap-1"
           >
-            <FiPlus /> Add Skill
+            <FiPlus /> Add Attribute
           </button>
         </div>
-        
+
         {skillsData.softSkills?.map((skill, index) => (
-          <div key={index} className="mb-4 p-4 border border-[#333] rounded-md bg-[#0a0a0a]">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
-              <div className="md:col-span-2">
-                <label className="block text-sm mb-1">Skill Name</label>
-                <input
-                  type="text"
-                  value={skill.name}
-                  onChange={(e) => handleSoftSkillChange(index, "name", e.target.value)}
-                  className="w-full px-3 py-2 bg-[#111] border border-[#333] rounded-md text-white"
-                  placeholder="Enter skill name"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm mb-1">Level (0-100)</label>
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  value={skill.level}
-                  onChange={(e) => handleSoftSkillChange(index, "level", e.target.value)}
-                  className="w-full px-3 py-2 bg-[#111] border border-[#333] rounded-md text-white"
-                />
-              </div>
+          <div
+            key={index}
+            className="mb-3 p-4 border border-purple-400/20 rounded-2xl bg-[#19112b]/70 flex flex-col sm:flex-row gap-3 items-end"
+          >
+            <div className="flex-1 w-full">
+              <label className="block text-xs mb-1 text-purple-200">Attribute Name</label>
+              <input
+                type="text"
+                value={skill.name}
+                onChange={(e) => handleSoftSkillChange(index, "name", e.target.value)}
+                className="w-full px-3.5 py-2 bg-[#130d1f] border border-purple-400/20 rounded-xl text-white text-sm"
+              />
             </div>
+
+            <div className="w-full sm:w-28">
+              <label className="block text-xs mb-1 text-purple-200">Level (0-100)</label>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                value={skill.level}
+                onChange={(e) => handleSoftSkillChange(index, "level", e.target.value)}
+                className="w-full px-3.5 py-2 bg-[#130d1f] border border-purple-400/20 rounded-xl text-white text-sm"
+              />
+            </div>
+
             <button
+              type="button"
               onClick={() => handleRemoveSoftSkill(index)}
-              className="px-3 py-1 bg-red-600 rounded-md text-sm hover:bg-red-700 flex items-center gap-2"
+              className="px-3 py-2 bg-red-600/80 rounded-xl text-white hover:bg-red-600"
             >
-              <FiTrash2 /> Remove Skill
+              <FiTrash2 size={15} />
             </button>
           </div>
         ))}
-      </div>
-      
-      <div className="flex gap-4 mt-6">
-        <button
-          onClick={saveChanges}
-          className="px-6 py-2 bg-green-600 rounded-md hover:bg-green-700 font-semibold flex items-center gap-2"
-        >
-          Save All Changes
-        </button>
       </div>
     </div>
   );

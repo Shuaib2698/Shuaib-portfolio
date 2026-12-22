@@ -1,85 +1,100 @@
-/* globals.css */
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
-  --foreground-rgb: 255, 255, 255;
-  --background-rgb: 0, 0, 0;
-  --primary-color: 32, 220, 35;
-  --secondary-color: 25, 176, 28;
+  --foreground-rgb: 243, 238, 250;     /* Warm Soft Ivory-Lavender text */
+  --background-rgb: 19, 13, 31;        /* Deep Dusk Purple #130D1F */
+  --primary-color: 245, 158, 11;       /* Warm Amber Gold #F59E0B */
+  --secondary-color: 168, 85, 247;     /* Dusk Violet #A855F7 */
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: rgb(var(--background-rgb));
+  background-color: rgb(var(--background-rgb));
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.14), transparent 42%),
+    radial-gradient(circle at 85% 30%, rgba(245, 158, 11, 0.10), transparent 42%),
+    radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.08), transparent 48%);
+  background-attachment: fixed;
 }
 
-/* Custom animations */
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes spin-slow-reverse {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(-360deg); }
-}
-
-@keyframes spin-medium {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(180deg); }
-}
-
-.animate-spin-slow {
-  animation: spin-slow 8s linear infinite;
-}
-
-.animate-spin-slow-reverse {
-  animation: spin-slow-reverse 12s linear infinite;
-}
-
-.animate-spin-medium {
-  animation: spin-medium 6s linear infinite;
-}
-
-/* Custom utility classes */
-.section {
-  padding: 4rem 1rem;
-  background-color: black;
-}
-
-@media (min-width: 640px) {
-  .section {
-    padding: 4rem 2rem;
+/* Organic liquid morphing frame */
+@keyframes liquid-morph {
+  0%, 100% {
+    border-radius: 42% 58% 62% 38% / 45% 42% 58% 55%;
+  }
+  33% {
+    border-radius: 58% 42% 45% 55% / 55% 60% 40% 45%;
+  }
+  66% {
+    border-radius: 48% 52% 38% 62% / 40% 48% 52% 60%;
   }
 }
 
-@media (min-width: 1024px) {
-  .section {
-    padding: 4rem 4rem;
+/* Slow ambient aurora drift */
+@keyframes aurora-shift {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.55;
   }
+  50% {
+    transform: rotate(180deg) scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+/* Floating parallax chips */
+@keyframes chip-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-liquid-morph {
+  animation: liquid-morph 9s ease-in-out infinite;
+}
+
+.animate-aurora-shift {
+  animation: aurora-shift 14s ease-in-out infinite;
+}
+
+.animate-chip-bob {
+  animation: chip-bob 4.5s ease-in-out infinite;
+}
+
+.animate-chip-bob-delayed {
+  animation: chip-bob 5.2s ease-in-out 1.4s infinite;
 }
 
 .nav-link {
   position: relative;
-  color: #ADB7BE;
-  transition: color 0.3s;
+  color: #c4b5fd;
+  font-weight: 500;
+  transition: color 0.25s ease;
 }
 
 .nav-link:hover {
-  color: rgba(32, 220, 35, 1);
+  color: rgb(var(--primary-color));
 }
 
 .nav-link::after {
-  content: '';
+  content: "";
   position: absolute;
-  bottom: 0;
+  bottom: -4px;
   left: 0;
   width: 0;
   height: 2px;
-  background-color: rgba(32, 220, 35, 1);
-  transition: width 0.3s;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgb(var(--primary-color)), rgb(var(--secondary-color)));
+  transition: width 0.25s ease;
 }
 
 .nav-link:hover::after {
@@ -87,196 +102,59 @@ body {
 }
 
 .btn-cyan {
-  background-color: rgba(32, 220, 35, 1);
-  color: black;
-  font-weight: bold;
-  padding: 0.75rem 1.5rem;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #a855f7 100%);
+  color: #130d1f;
+  font-weight: 800;
+  padding: 0.75rem 1.75rem;
   border-radius: 9999px;
-  transition: all 0.3s;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 24px rgba(245, 158, 11, 0.28);
 }
 
 .btn-cyan:hover {
-  background-color: rgba(32, 220, 35, 0.8);
-  box-shadow: 0 0 15px rgba(32, 220, 35, 1.5);
-}
-
-.project-card {
-  background-color: #111;
-  border: 1px solid #222;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  transition: all 0.3s;
-}
-
-.project-card:hover {
-  border-color: rgba(32, 220, 35, 1);
-  box-shadow: 0 0 15px rgba(32, 220, 35, 1.3);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 32px rgba(245, 158, 11, 0.45);
 }
 
 .section-box {
-  padding: 2rem;
-  border-radius: 0.75rem;
-  border: 1px solid rgba(0, 239, 255, 0.1);
-  transition: all 0.3s;
+  background: linear-gradient(180deg, rgba(29, 20, 48, 0.78) 0%, rgba(21, 14, 36, 0.90) 100%);
+  backdrop-filter: blur(16px);
+  border-radius: 1.35rem;
+  border: 1px solid rgba(196, 181, 253, 0.14);
+  box-shadow: 0 22px 55px rgba(9, 5, 18, 0.55);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .section-box:hover {
-  box-shadow: 0 0 15px rgba(0, 239, 255, 0.2);
+  border-color: rgba(245, 158, 11, 0.32);
+  box-shadow: 0 24px 60px rgba(9, 5, 18, 0.65), 0 0 35px rgba(168, 85, 247, 0.12);
 }
 
 .btn-hover-animation {
-  transition: all 0.3s;
-  transform: translateY(0);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .btn-hover-animation:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 5px 15px rgba(32, 220, 35, 1.5);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.3);
 }
 
 .skill-item-hover {
-  transition: all 0.3s;
-  transform: translateY(0);
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .skill-item-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 2px 8px rgba(32, 220, 35, 1.5);
+  transform: translateY(-3px);
+  border-color: rgba(245, 158, 11, 0.7);
+  background-color: rgba(245, 158, 11, 0.15);
 }
 
 .project-card-hover {
-  transition: all 0.3s;
-  transform: translateY(0);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .project-card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 5px 15px rgba(32, 220, 35, 1.3);
-}
-
-.horizontal-progress-bar {
-  width: 100%;
-  background-color: rgba(32, 220, 35, 0.2);
-  border-radius: 9999px;
-  height: 1rem;
-}
-
-.horizontal-progress-fill {
-  height: 1rem;
-  border-radius: 9999px;
-  background-color: rgba(32, 220, 35, 1);
-  transition: all 1s ease-out;
-}
-
-.experience-card {
-  position: relative;
-  overflow: hidden;
-}
-
-.experience-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(45deg, rgba(32, 220, 35, 0.1) 0%, transparent 70%);
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  z-index: 0;
-}
-
-.experience-card:hover::before {
-  opacity: 1;
-}
-
-.experience-card > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* Image upload styling */
-.upload-preview {
-  transition: all 0.3s ease;
-}
-
-.upload-preview:hover {
-  transform: scale(1.05);
-  box-shadow: 0 0 20px rgba(32, 220, 35, 0.3);
-}
-
-/* Skill item editing */
-.skill-item {
-  transition: all 0.2s ease;
-}
-
-.skill-item:hover {
-  background-color: rgba(32, 220, 35, 0.1);
-  border-color: rgba(32, 220, 35, 0.5);
-}
-
-/* Certification links */
-.cert-link {
-  position: relative;
-  padding-left: 20px;
-}
-
-.cert-link::before {
-  content: "🔗";
-  position: absolute;
-  left: 0;
-  top: 2px;
-}
-
-/* Admin dashboard improvements */
-.admin-section {
-  background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(10, 10, 10, 0.9) 100%);
-}
-
-/* Progress bars */
-.upload-progress {
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-/* Add to your existing globals.css */
-.upload-preview {
-  transition: all 0.3s ease;
-  border: 2px dashed transparent;
-}
-
-.upload-preview:hover {
-  transform: scale(1.02);
-  border-color: rgba(32, 220, 35, 0.5);
-  box-shadow: 0 0 20px rgba(32, 220, 35, 0.2);
-}
-
-.upload-progress {
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-/* Admin section improvements */
-.admin-section input:focus, 
-.admin-section textarea:focus {
-  border-color: rgba(32, 220, 35, 0.8);
-  box-shadow: 0 0 0 2px rgba(32, 220, 35, 0.2);
-}
-
-/* Save button animation */
-.save-button {
-  transition: all 0.3s ease;
-}
-
-.save-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(32, 220, 35, 0.3);
+  transform: translateY(-6px);
+  border-color: rgba(245, 158, 11, 0.45);
+  box-shadow: 0 18px 40px rgba(168, 85, 247, 0.18);
 }

@@ -1,154 +1,164 @@
-// app/components/HeroSection.jsx
 "use client";
-import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import React from "react";
 import { TypeAnimation } from "react-type-animation";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import Link from "next/link";
 import { FaGithub, FaLinkedin, FaInstagram, FaFacebook } from "react-icons/fa";
+import { usePortfolioData } from "../hooks/usePortfolioData";
 
 const HeroSection = () => {
-  const [heroData, setHeroData] = useState({});
+  const { hero } = usePortfolioData();
 
-  useEffect(() => {
-    const savedHero = localStorage.getItem("portfolioHero");
-    if (savedHero) {
-      setHeroData(JSON.parse(savedHero));
-    } else {
-      setHeroData({
-        name: "Shaik Shuaib Ahmed",
-        titles: ["Full Stack Developer", "Python Developer", "MERN Stack Developer"],
-        description: "Full-Stack Developer with 1 year of professional experience in Python (Django) and MERN stack development. Skilled in building scalable web applications, optimizing system performance, and collaborating in team-based projects. Seeking to leverage technical expertise and hands-on project experience to contribute to impactful software solutions.",
-        resumeUrl: "/Shuaib_Ahmed_resume.pdf",
-        heroImage: "/images/hero-image.png",
-        socialLinks: {
-          github: "https://github.com/Shuaib2698",
-          linkedin: "https://www.linkedin.com/in/shaik-shuaib-ahmed-b01459128",
-          instagram: "https://www.instagram.com/shuaib9845",
-          facebook: "https://www.facebook.com/profile.php?id=100007007058045"
-        }
-      });
-    }
-  }, []);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 150, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 150, damping: 20 });
+
+  const backCardX = useTransform(smoothX, [-0.5, 0.5], [14, -14]);
+  const backCardY = useTransform(smoothY, [-0.5, 0.5], [14, -14]);
+  const midCardX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
+  const midCardY = useTransform(smoothY, [-0.5, 0.5], [-10, 10]);
+  const cutoutX = useTransform(smoothX, [-0.5, 0.5], [-6, 6]);
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
 
   return (
-    <section className="section-box py-16 px-4 sm:px-8 lg:px-16">
-      <div className="container mx-auto grid grid-cols-1 sm:grid-cols-12 items-center gap-8">
+    <section
+      id="home"
+      className="section-box py-12 sm:py-16 px-6 sm:px-10 lg:px-14 relative overflow-visible"
+    >
+      <div className="pointer-events-none absolute -top-24 -right-20 h-80 w-80 rounded-full bg-[rgba(var(--secondary-color),0.16)] blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-[rgba(var(--primary-color),0.12)] blur-3xl" />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-12">
         <motion.div
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="col-span-8 place-self-center text-center sm:text-left justify-self-start"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55 }}
+          className="lg:col-span-7 text-center lg:text-left"
         >
-          <h1 className="text-white mb-4 text-3xl sm:text-4xl lg:text-6xl font-extrabold">
-            Hello, I&#39;m {heroData.name || "Shaik Shuaib Ahmed"}
-            <br />
-            <TypeAnimation
-              sequence={
-                heroData.titles?.flatMap(title => [title, 1000]) || 
-                ["Full Stack Developer", 1000, "Python Developer", 1000, "MERN Stack Developer", 1000]
-              }
-              wrapper="span"
-              speed={150}
-              style={{ 
-                fontSize: '1em',
-                display: 'inline-block',
-                color: 'rgba(32, 220, 35, 1)'
-              }}
-              repeat={Infinity}
-            />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[rgba(var(--primary-color),0.12)] border border-[rgba(var(--primary-color),0.32)] text-[rgb(var(--primary-color))] text-xs font-semibold mb-6">
+            <span className="h-2 w-2 rounded-full bg-[rgb(var(--primary-color))] animate-pulse" />
+            {hero.badge}
+          </div>
+
+          <h1 className="text-purple-50 mb-4 text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+            Hello, I&apos;m{" "}
+            <span className="block bg-gradient-to-r from-[rgb(var(--primary-color))] via-amber-300 to-amber-500 bg-clip-text text-transparent">
+              {hero.name}
+            </span>
+            <span className="block mt-2 text-xl sm:text-2xl lg:text-3xl font-bold text-amber-200/90">
+              <TypeAnimation
+                key={(hero.titles || []).join("|")}
+                sequence={(hero.titles || []).flatMap((title) => [title, 1600])}
+                wrapper="span"
+                speed={55}
+                repeat={Infinity}
+              />
+            </span>
           </h1>
-          <p className="text-[#ADB7BE] text-sm sm:text-base mb-6 lg:text-lg">
-            {heroData.description || "Full-Stack Developer with 1 year of professional experience..."}
+
+          <p className="text-purple-200/75 text-sm sm:text-base lg:text-lg leading-relaxed mb-8 max-w-2xl mx-auto lg:mx-0">
+            {hero.description}
           </p>
-          <div className="flex flex-col sm:flex-row gap-4">
-            <Link
-              href="/#contact"
-              className="btn-cyan btn-hover-animation"
-            >
-              Hire Me
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+            <Link href="#contact" className="btn-cyan text-center">
+              Let&apos;s Work Together
             </Link>
 
-            <Link
-              href={heroData.resumeUrl || "/Shuaib_Ahmed_resume.pdf"}
+            <a
+              href={hero.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-1 inline-block py-1 w-full sm:w-fit rounded-full bg-[rgb(var(--primary-color))] hover:bg-[rgba(var(--primary-color),0.8)] btn-hover-animation"
+              className="px-7 py-3 rounded-full border border-purple-400/25 bg-purple-950/40 hover:border-[rgb(var(--primary-color))] hover:bg-[rgba(var(--primary-color),0.12)] text-purple-50 font-semibold text-center transition-all duration-300"
             >
-              <span className="block bg-black hover:bg-[#111] rounded-full px-5 py-2 text-white transition-all duration-300">
-                Download CV
-              </span>
-            </Link>
+              Download Resume
+            </a>
           </div>
-          <div className="socials flex flex-row gap-4 mt-6 justify-center sm:justify-start">
-            <Link 
-              href={heroData.socialLinks?.github || "https://github.com/Shuaib2698"} 
-              target="_blank"
-              className="btn-hover-animation w-12 h-12 rounded-full border-2 border-[rgb(var(--primary-color))] flex items-center justify-center text-[rgb(var(--primary-color))] hover:bg-[rgb(var(--primary-color))] hover:text-black transition-all duration-300"
-            >
-              <FaGithub size={24} />
-            </Link>
-            <Link 
-              href={heroData.socialLinks?.linkedin || "https://www.linkedin.com/in/shaik-shuaib-ahmed-b01459128"} 
-              target="_blank"
-              className="btn-hover-animation w-12 h-12 rounded-full border-2 border-[rgb(var(--primary-color))] flex items-center justify-center text-[rgb(var(--primary-color))] hover:bg-[rgb(var(--primary-color))] hover:text-black transition-all duration-300"
-            >
-              <FaLinkedin size={24} />
-            </Link>
-            <Link 
-              href={heroData.socialLinks?.instagram || "https://www.instagram.com/shuaib9845"} 
-              target="_blank"
-              className="btn-hover-animation w-12 h-12 rounded-full border-2 border-[rgb(var(--primary-color))] flex items-center justify-center text-[rgb(var(--primary-color))] hover:bg-[rgb(var(--primary-color))] hover:text-black transition-all duration-300"
-            >
-              <FaInstagram size={24} />
-            </Link>
-            <Link 
-              href={heroData.socialLinks?.facebook || "https://www.facebook.com/profile.php?id=100007007058045"} 
-              target="_blank"
-              className="btn-hover-animation w-12 h-12 rounded-full border-2 border-[rgb(var(--primary-color))] flex items-center justify-center text-[rgb(var(--primary-color))] hover:bg-[rgb(var(--primary-color))] hover:text-black transition-all duration-300"
-            >
-              <FaFacebook size={24} />
-            </Link>
+
+          <div className="flex flex-row gap-3.5 mt-8 justify-center lg:justify-start">
+            {[
+              { href: hero.socialLinks?.github, icon: <FaGithub size={20} />, label: "GitHub" },
+              { href: hero.socialLinks?.linkedin, icon: <FaLinkedin size={20} />, label: "LinkedIn" },
+              { href: hero.socialLinks?.instagram, icon: <FaInstagram size={20} />, label: "Instagram" },
+              { href: hero.socialLinks?.facebook, icon: <FaFacebook size={20} />, label: "Facebook" },
+            ]
+              .filter((s) => s.href)
+              .map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.label}
+                  className="btn-hover-animation w-11 h-11 rounded-full border border-purple-400/25 bg-purple-950/40 flex items-center justify-center text-purple-200 hover:border-[rgb(var(--primary-color))] hover:bg-[rgb(var(--primary-color))] hover:text-[#130d1f]"
+                >
+                  {social.icon}
+                </a>
+              ))}
           </div>
         </motion.div>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="col-span-4 place-self-center mt-8 lg:mt-0 relative"
+
+        {/* Layered Architectural Deck + Transparent Cutout */}
+        <div
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          className="lg:col-span-5 flex justify-center pt-6 pb-2"
         >
-          {/* Main image container with rotating circular bars */}
-          <div className="relative w-[300px] h-[300px] lg:w-[450px] lg:h-[450px] mx-auto">
-            {/* First circular bar - starts from top */}
-            <div className="absolute inset-0 rounded-full overflow-hidden">
-              <div className="absolute inset-0 rounded-full border-4 border-transparent 
-                              border-t-[rgb(var(--primary-color))] border-r-transparent border-b-transparent border-l-transparent
-                              animate-spin-slow"></div>
+          <div className="relative w-[280px] h-[340px] sm:w-[330px] sm:h-[395px] lg:w-[360px] lg:h-[430px] group">
+            <motion.div
+              style={{ x: backCardX, y: backCardY }}
+              initial={{ opacity: 0, rotate: 0 }}
+              animate={{ opacity: 1, rotate: -6 }}
+              transition={{ duration: 0.7, delay: 0.15 }}
+              className="absolute inset-4 rounded-3xl bg-gradient-to-br from-purple-600/30 to-purple-950/60 border border-purple-400/30 transition-transform duration-500 ease-out group-hover:-rotate-12 group-hover:-translate-x-3"
+            />
+
+            <motion.div
+              style={{ x: midCardX, y: midCardY }}
+              initial={{ opacity: 0, rotate: 0 }}
+              animate={{ opacity: 1, rotate: 6 }}
+              transition={{ duration: 0.7, delay: 0.25 }}
+              className="absolute inset-4 rounded-3xl bg-gradient-to-tr from-amber-500/25 to-purple-900/40 border border-amber-400/35 transition-transform duration-500 ease-out group-hover:rotate-12 group-hover:translate-x-3"
+            />
+
+            <div className="absolute inset-4 rounded-3xl bg-gradient-to-b from-[#23173b] to-[#140d24] border border-amber-400/40 shadow-[0_25px_60px_rgba(9,5,18,0.85)]" />
+
+            <motion.div
+              style={{ x: cutoutX }}
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.75, ease: "easeOut" }}
+              className="relative z-10 w-full h-full flex items-end justify-center pointer-events-none"
+            >
+              <img
+                src={hero.heroImage}
+                alt={hero.name}
+                className="w-[108%] max-w-none h-[108%] object-contain object-bottom drop-shadow-[0_20px_28px_rgba(0,0,0,0.75)] transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-translate-y-1"
+              />
+            </motion.div>
+
+            <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1d1432]/90 backdrop-blur-md border border-purple-400/35 shadow-xl absolute -right-3 top-8 z-20 animate-chip-bob pointer-events-none">
+              <span className="h-2 w-2 rounded-full bg-amber-400" />
+              <span className="text-xs font-semibold text-purple-100">Python &bull; Django</span>
             </div>
-            
-            {/* Second circular bar - starts from bottom (rotated 180deg) */}
-            <div className="absolute inset-0 rounded-full overflow-hidden">
-              <div className="absolute inset-0 rounded-full border-4 border-transparent 
-                              border-b-[rgb(var(--primary-color))] border-t-transparent border-r-transparent border-l-transparent
-                              animate-spin-slow opacity-70"
-                   style={{ transform: 'rotate(180deg)' }}></div>
-            </div>
-            
-            {/* Image container with matching background */}
-            <div className="absolute inset-4 rounded-full bg-[rgba(0,239,255,0.01)] overflow-hidden">
-              <div className="w-full h-full flex items-center justify-center bg-transparent">
-                <Image
-                  src={heroData.heroImage || "/images/hero-image.png"}
-                  alt="hero image"
-                  className="object-contain w-full h-full"
-                  width={450}
-                  height={450}
-                  priority
-                />
-              </div>
+
+            <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1d1432]/90 backdrop-blur-md border border-amber-400/35 shadow-xl absolute -left-4 bottom-12 z-20 animate-chip-bob-delayed pointer-events-none">
+              <span className="h-2 w-2 rounded-full bg-purple-400" />
+              <span className="text-xs font-semibold text-amber-100">React.js &bull; GenAI</span>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

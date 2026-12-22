@@ -5,19 +5,18 @@ const AdminNav = ({ activeTab, setActiveTab }) => {
     { id: "experience", name: "Experience" },
     { id: "projects", name: "Projects" },
     { id: "skills", name: "Skills" },
-    { id: "email", name: "Email Section" },
   ];
 
   return (
-    <div className="flex flex-wrap gap-2 border-b border-[#333] pb-4">
+    <div className="flex flex-wrap gap-2.5 border-b border-purple-400/20 pb-4">
       {tabs.map((tab) => (
         <button
           key={tab.id}
           onClick={() => setActiveTab(tab.id)}
-          className={`px-4 py-2 rounded-md ${
+          className={`px-5 py-2 rounded-full text-sm font-semibold transition-all ${
             activeTab === tab.id
-              ? "bg-[rgb(var(--primary-color))] text-black"
-              : "bg-[#111] text-white hover:bg-[#222]"
+              ? "bg-[rgb(var(--primary-color))] text-[#130d1f] shadow-[0_4px_16px_rgba(245,158,11,0.3)]"
+              : "bg-[#19112b] text-purple-200 border border-purple-400/20 hover:border-[rgb(var(--primary-color))]"
           }`}
         >
           {tab.name}

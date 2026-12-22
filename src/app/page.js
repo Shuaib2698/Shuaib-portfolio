@@ -10,9 +10,9 @@ import SkillSection from "./components/SkillSection";
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col bg-black">
+    <main className="flex min-h-screen flex-col">
       <Navbar />
-      <div className="container mx-auto px-2 sm:px-4 lg:px-16 space-y-16 md:space-y-12 py-16">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-20 pt-28 pb-16">
         <HeroSection />
         <AchievementsSection />
         <AboutSection />

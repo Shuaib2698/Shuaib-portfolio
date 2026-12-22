@@ -1,199 +1,197 @@
 "use client";
 import { useState, useEffect } from "react";
+import { FiSave, FiPlus, FiTrash2 } from "react-icons/fi";
+import { portfolioData as defaultData } from "@/app/data/portfolioData";
 
 const ExperienceEditor = () => {
-  const [experiences, setExperiences] = useState([]);
+  const [experiences, setExperiences] = useState(defaultData.experiences);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const savedExperiences = localStorage.getItem("portfolioExperiences");
-    if (savedExperiences) {
-      setExperiences(JSON.parse(savedExperiences));
-    } else {
-      setExperiences([
-        {
-          date: "May 2025 – Present",
-          role: "Software Developer",
-          company: "Aviationskybiz Private Limited / SKYBIZ GLOBAL, Bangalore",
-          details: [
-            "Developed Company Management System using MERN stack",
-            "Enhanced attendance with manual punch-in/out limits and leave tracking",
-            "Implemented shift management and fixed timescale issues",
-            "Improved both backend (Node/Express/MongoDB) and frontend (React/Tailwind CSS)",
-          ],
-        },
-        {
-          date: "Aug 2024 – Feb 2025",
-          role: "Python Developer",
-          company: "X-Ceincia Tech Ind Put Ltd, Bangalore",
-          details: [
-            "Built an online job portal with email notifications and job applications",
-            "Fixed issues in Skills and Hiring Industry fields",
-            "Improved employer dashboards and admin management",
-            "Developed RBAC system using Django and React with JWT authentication",
-          ],
-        },
-        {
-          date: "Aug 2023 – Sep 2023",
-          role: "Intern",
-          company: "Varcon Technologies, Bangalore",
-          details: [
-            "Worked on E-Commerce Fashion Store Site template",
-            "Designed functional web pages and database systems",
-            "Implemented design briefs and client specifications",
-          ],
-        },
-        {
-          date: "Oct 2014 – Oct 2017",
-          role: "Apprenticeship - Turner Trade",
-          company: "Bosch Vocational Centre, Bangalore",
-          details: [
-            "Completed apprenticeship training in Turner Trade at Bosch Vocational Centre",
-            "Worked in plant operations, gaining hands-on industry exposure",
-            "Secured 73.45% marks in All India Apprenticeship Exam",
-          ],
-        },
-      ]);
-    }
+    fetch("/api/portfolio", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.experiences) setExperiences(data.experiences);
+      })
+      .catch((err) => console.error("Error loading experiences:", err));
   }, []);
 
   const handleAddExperience = () => {
-    setExperiences([
+    setExperiences((prev) => [
       {
         date: "",
         role: "",
         company: "",
         details: [""],
       },
-      ...experiences,
+      ...prev,
     ]);
   };
 
   const handleExperienceChange = (index, field, value) => {
-    const updatedExperiences = [...experiences];
-    updatedExperiences[index][field] = value;
-    setExperiences(updatedExperiences);
+    const updated = [...experiences];
+    updated[index] = { ...updated[index], [field]: value };
+    setExperiences(updated);
   };
 
   const handleDetailChange = (expIndex, detailIndex, value) => {
-    const updatedExperiences = [...experiences];
-    updatedExperiences[expIndex].details[detailIndex] = value;
-    setExperiences(updatedExperiences);
+    const updated = [...experiences];
+    const details = [...updated[expIndex].details];
+    details[detailIndex] = value;
+    updated[expIndex] = { ...updated[expIndex], details };
+    setExperiences(updated);
   };
 
   const addDetail = (expIndex) => {
-    const updatedExperiences = [...experiences];
-    updatedExperiences[expIndex].details.push("");
-    setExperiences(updatedExperiences);
+    const updated = [...experiences];
+    updated[expIndex] = {
+      ...updated[expIndex],
+      details: ["", ...updated[expIndex].details],
+    };
+    setExperiences(updated);
   };
 
   const removeDetail = (expIndex, detailIndex) => {
-    const updatedExperiences = [...experiences];
-    updatedExperiences[expIndex].details.splice(detailIndex, 1);
-    setExperiences(updatedExperiences);
+    const updated = [...experiences];
+    const details = [...updated[expIndex].details];
+    details.splice(detailIndex, 1);
+    updated[expIndex] = { ...updated[expIndex], details };
+    setExperiences(updated);
   };
 
   const removeExperience = (index) => {
-    const updatedExperiences = [...experiences];
-    updatedExperiences.splice(index, 1);
-    setExperiences(updatedExperiences);
+    if (window.confirm("Remove this experience entry?")) {
+      const updated = [...experiences];
+      updated.splice(index, 1);
+      setExperiences(updated);
+    }
   };
 
-  const saveChanges = () => {
-    localStorage.setItem("portfolioExperiences", JSON.stringify(experiences));
-    alert("Experiences saved successfully!");
+  const saveChanges = async () => {
+    setSaving(true);
+    try {
+      const response = await fetch("/api/portfolio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ section: "experiences", data: experiences }),
+      });
+
+      if (response.ok) {
+        alert("Experiences saved to server successfully!");
+      } else {
+        const err = await response.json();
+        alert(err.error || "Failed to save. Please log in again.");
+      }
+    } catch (error) {
+      console.error("Save error:", error);
+      alert("Network error while saving experiences.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <div className="section-box p-6">
-      <h2 className="text-2xl font-bold mb-6 text-[rgb(var(--primary-color))]">Edit Experiences</h2>
-      
+    <div className="section-box p-6 sm:p-8">
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
+        <h2 className="text-2xl font-bold text-[rgb(var(--primary-color))]">
+          Edit Experiences
+        </h2>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={handleAddExperience}
+            className="px-4 py-2 bg-purple-900/60 border border-purple-400/30 text-purple-100 rounded-full hover:border-[rgb(var(--primary-color))] flex items-center gap-2 text-sm font-semibold"
+          >
+            <FiPlus /> Add Experience
+          </button>
+          <button
+            type="button"
+            onClick={saveChanges}
+            disabled={saving}
+            className="px-5 py-2 bg-[rgb(var(--primary-color))] text-[#130d1f] font-bold rounded-full hover:brightness-110 flex items-center gap-2 text-sm disabled:opacity-50"
+          >
+            <FiSave /> {saving ? "Saving..." : "Save Changes"}
+          </button>
+        </div>
+      </div>
+
       {experiences.map((exp, expIndex) => (
-        <div key={expIndex} className="mb-8 p-4 border border-[#333] rounded-md">
+        <div
+          key={expIndex}
+          className="mb-6 p-6 border border-purple-400/20 rounded-2xl bg-[#19112b]/70"
+        >
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-xl font-semibold">Experience #{expIndex + 1}</h3>
+            <h3 className="text-lg font-bold text-white">Experience #{expIndex + 1}</h3>
             <button
+              type="button"
               onClick={() => removeExperience(expIndex)}
-              className="px-3 py-1 bg-red-600 rounded-md text-sm hover:bg-red-700"
+              className="px-3 py-1.5 bg-red-600/80 rounded-xl text-xs font-semibold hover:bg-red-600 text-white flex items-center gap-1"
             >
-              Remove
+              <FiTrash2 /> Remove
             </button>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="block text-sm mb-1">Date</label>
+              <label className="block text-sm mb-1.5 text-purple-200">Date</label>
               <input
                 type="text"
                 value={exp.date}
                 onChange={(e) => handleExperienceChange(expIndex, "date", e.target.value)}
-                className="w-full px-3 py-2 bg-[#111] border border-[#333] rounded-md text-white"
+                className="w-full px-3.5 py-2 bg-[#130d1f] border border-purple-400/20 rounded-xl text-white focus:border-[rgb(var(--primary-color))] focus:outline-none"
               />
             </div>
-            
+
             <div>
-              <label className="block text-sm mb-1">Role</label>
+              <label className="block text-sm mb-1.5 text-purple-200">Role</label>
               <input
                 type="text"
                 value={exp.role}
                 onChange={(e) => handleExperienceChange(expIndex, "role", e.target.value)}
-                className="w-full px-3 py-2 bg-[#111] border border-[#333] rounded-md text-white"
+                className="w-full px-3.5 py-2 bg-[#130d1f] border border-purple-400/20 rounded-xl text-white focus:border-[rgb(var(--primary-color))] focus:outline-none"
               />
             </div>
           </div>
-          
+
           <div className="mb-4">
-            <label className="block text-sm mb-1">Company</label>
+            <label className="block text-sm mb-1.5 text-purple-200">Company</label>
             <input
               type="text"
               value={exp.company}
               onChange={(e) => handleExperienceChange(expIndex, "company", e.target.value)}
-              className="w-full px-3 py-2 bg-[#111] border border-[#333] rounded-md text-white"
+              className="w-full px-3.5 py-2 bg-[#130d1f] border border-purple-400/20 rounded-xl text-white focus:border-[rgb(var(--primary-color))] focus:outline-none"
             />
           </div>
-          
+
           <div>
-            <label className="block text-sm mb-1">Details</label>
+            <label className="block text-sm mb-2 text-purple-200">Bullet Points</label>
             {exp.details.map((detail, detailIndex) => (
               <div key={detailIndex} className="flex gap-2 mb-2">
                 <input
                   type="text"
                   value={detail}
                   onChange={(e) => handleDetailChange(expIndex, detailIndex, e.target.value)}
-                  className="flex-1 px-3 py-2 bg-[#111] border border-[#333] rounded-md text-white"
+                  className="flex-1 px-3.5 py-2 bg-[#130d1f] border border-purple-400/20 rounded-xl text-white focus:border-[rgb(var(--primary-color))] focus:outline-none"
                 />
                 <button
+                  type="button"
                   onClick={() => removeDetail(expIndex, detailIndex)}
-                  className="px-3 py-2 bg-red-600 rounded-md hover:bg-red-700"
+                  className="px-3.5 py-2 bg-red-600/80 rounded-xl hover:bg-red-600 text-white"
                 >
                   ×
                 </button>
               </div>
             ))}
             <button
+              type="button"
               onClick={() => addDetail(expIndex)}
-              className="mt-2 px-4 py-2 bg-[#333] rounded-md hover:bg-[#444]"
+              className="mt-2 px-3.5 py-1.5 bg-purple-900/60 border border-purple-400/25 rounded-xl text-xs text-purple-100 hover:border-[rgb(var(--primary-color))]"
             >
-              Add Detail
+              + Add Bullet Point
             </button>
           </div>
         </div>
       ))}
-      
-      <div className="flex gap-4 mt-6">
-        <button
-          onClick={handleAddExperience}
-          className="px-4 py-2 bg-[rgb(var(--primary-color))] text-black rounded-md hover:opacity-90"
-        >
-          Add New Experience
-        </button>
-        
-        <button
-          onClick={saveChanges}
-          className="px-4 py-2 bg-green-600 rounded-md hover:bg-green-700"
-        >
-          Save Changes
-        </button>
-      </div>
     </div>
   );
 };
