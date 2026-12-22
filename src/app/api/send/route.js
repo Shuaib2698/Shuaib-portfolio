@@ -19,11 +19,11 @@ export async function POST(req) {
   try {
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
-      console.error("Missing RESEND_API_KEY in .env.local");
+      console.error("Missing RESEND_API_KEY environment variable.");
       return NextResponse.json(
         {
           success: false,
-          error: "Email service is not configured yet. Please add RESEND_API_KEY to .env.local.",
+          error: "Email service is not configured. Missing RESEND_API_KEY.",
         },
         { status: 500 }
       );
@@ -52,7 +52,7 @@ export async function POST(req) {
         </head>
         <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #1f2937; margin: 0; padding: 24px; background-color: #f3f4f6;">
           <div style="max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff;">
-            <h2 style="color: #16a34a; border-bottom: 2px solid #20dc23; padding-bottom: 10px; margin-top: 0;">
+            <h2 style="color: #d97706; border-bottom: 2px solid #f59e0b; padding-bottom: 10px; margin-top: 0;">
               New Portfolio Contact Message
             </h2>
             <p><strong>From:</strong> ${safeEmail}</p>
@@ -60,7 +60,7 @@ export async function POST(req) {
             <p><strong>Received:</strong> ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
             <div style="margin-top: 20px;">
               <strong>Message:</strong>
-              <div style="background-color: #f9fafb; padding: 16px; border-left: 4px solid #20dc23; margin-top: 8px; border-radius: 6px;">
+              <div style="background-color: #f9fafb; padding: 16px; border-left: 4px solid #f59e0b; margin-top: 8px; border-radius: 6px;">
                 ${safeMessage}
               </div>
             </div>
@@ -69,7 +69,7 @@ export async function POST(req) {
       </html>
     `;
 
-    const { data, error } = await resend.emails.send({
+    const result = await resend.emails.send({
       from: "Portfolio Contact <onboarding@resend.dev>",
       to: [TO_EMAIL],
       replyTo: email.trim(),
@@ -77,23 +77,29 @@ export async function POST(req) {
       html: htmlContent,
     });
 
-    if (error) {
-      console.error("Resend API error:", error);
+    if (result?.error) {
+      console.error("Resend API error:", result.error);
       return NextResponse.json(
-        { success: false, error: error.message || "Failed to send email via Resend." },
+        {
+          success: false,
+          error: result.error.message || "Failed to send email via Resend.",
+        },
         { status: 500 }
       );
     }
 
     return NextResponse.json({
       success: true,
-      id: data?.id,
+      id: result?.data?.id || result?.id || null,
       message: "Email sent successfully!",
     });
   } catch (error) {
     console.error("Email send failed:", error);
     return NextResponse.json(
-      { success: false, error: "Internal server error. Please try again later." },
+      {
+        success: false,
+        error: error?.message || "Internal server error. Please try again later.",
+      },
       { status: 500 }
     );
   }
