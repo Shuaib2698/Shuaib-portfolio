@@ -278,8 +278,8 @@ const ProjectsEditor = () => {
             </div>
           </div>
 
-          {/* Project Details */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    {/* Project Details */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <div>
               <label className="block text-sm mb-1.5 text-purple-200">Title</label>
               <input
@@ -301,7 +301,21 @@ const ProjectsEditor = () => {
                 className="w-full px-3.5 py-2 bg-[#130d1f] border border-purple-400/20 rounded-xl text-white focus:border-[rgb(var(--primary-color))] focus:outline-none"
               />
             </div>
+
+            <div>
+              <label className="block text-sm mb-1.5 text-purple-200">
+                Live Demo URL <span className="text-xs text-purple-300/60">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                value={project.previewUrl || ""}
+                onChange={(e) => handleProjectChange(projectIndex, "previewUrl", e.target.value)}
+                placeholder="https://your-live-project.vercel.app"
+                className="w-full px-3.5 py-2 bg-[#130d1f] border border-purple-400/20 rounded-xl text-white focus:border-[rgb(var(--primary-color))] focus:outline-none"
+              />
+            </div>
           </div>
+
 
           <div className="mb-4">
             <label className="block text-sm mb-1.5 text-purple-200">Description</label>

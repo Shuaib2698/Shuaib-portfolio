@@ -1,9 +1,15 @@
 "use client";
 import React, { useState } from "react";
-import { CodeBracketIcon, InformationCircleIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import {
+  CodeBracketIcon,
+  EyeIcon,
+  InformationCircleIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
 
-const ProjectCard = ({ imgUrl, title, description, gitUrl, tags = [] }) => {
+const ProjectCard = ({ imgUrl, title, description, gitUrl, previewUrl, tags = [] }) => {
   const [showDesc, setShowDesc] = useState(false);
+  const hasLiveLink = Boolean(previewUrl && previewUrl.trim());
 
   return (
     <div
@@ -59,24 +65,39 @@ const ProjectCard = ({ imgUrl, title, description, gitUrl, tags = [] }) => {
             </p>
           </div>
 
-          {gitUrl && (
-            <div className="pt-3 border-t border-purple-400/20 flex justify-end">
-              <a
-                href={gitUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[rgb(var(--primary-color))] text-[#130d1f] text-xs font-bold hover:brightness-110 transition-all shadow-md"
-              >
-                <CodeBracketIcon className="h-4 w-4" />
-                View on GitHub
-              </a>
+          {(hasLiveLink || gitUrl) && (
+            <div className="pt-3 border-t border-purple-400/20 flex items-center justify-end gap-2.5">
+              {hasLiveLink && (
+                <a
+                  href={previewUrl.trim()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-purple-600/80 border border-purple-400/40 text-white text-xs font-bold hover:bg-purple-500 transition-all shadow-md"
+                >
+                  <EyeIcon className="h-4 w-4" />
+                  Live Demo
+                </a>
+              )}
+
+              {gitUrl && (
+                <a
+                  href={gitUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[rgb(var(--primary-color))] text-[#130d1f] text-xs font-bold hover:brightness-110 transition-all shadow-md"
+                >
+                  <CodeBracketIcon className="h-4 w-4" />
+                  View on GitHub
+                </a>
+              )}
             </div>
           )}
         </div>
       </div>
 
-      {/* Card Footer: Tags, Title & Direct GitHub Icon Button */}
+      {/* Card Footer: Tags, Title & Direct Action Icons */}
       <div className="p-5 flex items-center justify-between gap-4 bg-[#19112b]">
         <div>
           <div className="flex flex-wrap gap-1.5 mb-2">
@@ -96,19 +117,35 @@ const ProjectCard = ({ imgUrl, title, description, gitUrl, tags = [] }) => {
           </h3>
         </div>
 
-        {gitUrl && (
-          <a
-            href={gitUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            title="Open GitHub Repository"
-            aria-label={`Open ${title} on GitHub`}
-            className="shrink-0 h-11 w-11 rounded-full border border-purple-400/30 bg-purple-950/50 text-purple-100 hover:border-[rgb(var(--primary-color))] hover:bg-[rgb(var(--primary-color))] hover:text-[#130d1f] flex items-center justify-center transition-all duration-300"
-          >
-            <CodeBracketIcon className="h-5 w-5" />
-          </a>
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          {hasLiveLink && (
+            <a
+              href={previewUrl.trim()}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              title="View Live Project"
+              aria-label={`View ${title} live`}
+              className="h-11 w-11 rounded-full border border-purple-400/30 bg-purple-950/50 text-purple-100 hover:border-purple-400 hover:bg-purple-500 hover:text-white flex items-center justify-center transition-all duration-300"
+            >
+              <EyeIcon className="h-5 w-5" />
+            </a>
+          )}
+
+          {gitUrl && (
+            <a
+              href={gitUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              title="Open GitHub Repository"
+              aria-label={`Open ${title} on GitHub`}
+              className="h-11 w-11 rounded-full border border-purple-400/30 bg-purple-950/50 text-purple-100 hover:border-[rgb(var(--primary-color))] hover:bg-[rgb(var(--primary-color))] hover:text-[#130d1f] flex items-center justify-center transition-all duration-300"
+            >
+              <CodeBracketIcon className="h-5 w-5" />
+            </a>
+          )}
+        </div>
       </div>
     </div>
   );
